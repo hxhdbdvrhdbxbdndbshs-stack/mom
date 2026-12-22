@@ -1,774 +1,853 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>ถึง เจน... ข้อความที่ส่งไปไม่ถึงเธอ</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>อย่าให้คำว่า 'เดี๋ยว' สายเกินไป</title>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet" />
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Kanit', sans-serif; }
     body {
       min-height: 100vh;
-      background: radial-gradient(circle at 50% 25%, #261428 0%, #0e0812 70%, #050207 100%);
-      color: #f8f5f2;
-      font-family: sans-serif;
-      overflow-x: hidden;
       display: flex;
       justify-content: center;
       align-items: center;
+      background: linear-gradient(135deg, #2c1e16, #5c3a28, #d4a373);
+      color: #fff8f0;
+      transition: background 1s ease, color 1s ease;
       padding: 16px;
-      position: relative;
+      overflow-x: hidden;
     }
 
-    canvas#ambientCanvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 1;
-    }
-
-    .top-bar {
-      position: fixed;
-      top: 14px;
-      width: 92%;
-      max-width: 480px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      z-index: 20;
-    }
-
-    .tag-for {
-      font-size: 0.74rem;
-      letter-spacing: 1px;
-      color: #f3c6d3;
-      background: rgba(255, 255, 255, 0.08);
-      padding: 6px 12px;
-      border-radius: 50px;
-      border: 1px solid rgba(243, 198, 211, 0.3);
-      white-space: nowrap;
-    }
-
+    /* ปุ่มเพลงมุมขวาบน */
     .music-btn {
-      background: rgba(255, 255, 255, 0.12);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 214, 165, 0.45);
-      color: #ffe5d9;
-      padding: 6px 14px;
-      border-radius: 50px;
-      font-size: 0.74rem;
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      background: rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: inherit;
+      padding: 8px 16px;
+      border-radius: 999px;
       cursor: pointer;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      z-index: 100;
+      transition: 0.3s;
     }
+    .music-btn:hover { transform: scale(1.05); }
+
+    /* กล่องหลัก */
+    .container {
+      width: 100%;
+      max-width: 680px;
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 26px;
+      padding: 32px 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+      text-align: center;
+      position: relative;
+      transition: all 0.8s ease;
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; animation: fadeIn 0.8s ease; }
+
+    /* หน้าแรก (Start Screen) */
+    .cover-icon {
+      font-size: 56px;
+      margin-bottom: 12px;
+      animation: float 3s ease-in-out infinite;
+    }
+    .cover-title {
+      font-size: 30px;
+      font-weight: 600;
+      line-height: 1.3;
+      margin-bottom: 10px;
+    }
+    .cover-subtitle {
+      font-size: 16px;
+      opacity: 0.88;
+      margin-bottom: 28px;
+      line-height: 1.6;
+    }
+    .start-btn {
+      background: linear-gradient(135deg, #e07a5f, #f2a65a);
+      color: #fff;
+      border: none;
+      padding: 15px 40px;
+      border-radius: 999px;
+      font-size: 18px;
+      font-weight: 500;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(224, 122, 95, 0.45);
+      transition: 0.3s;
+    }
+    .start-btn:hover { transform: translateY(-3px) scale(1.03); }
+    .cover-note {
+      margin-top: 14px;
+      font-size: 13px;
+      opacity: 0.72;
+    }
+
+    /* หน้าคู่มือและคำเตือน */
+    .guide-title {
+      font-size: 24px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+    .guide-box {
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 16px;
+      padding: 18px;
+      text-align: left;
+      margin-bottom: 16px;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+    .guide-box ul {
+      padding-left: 20px;
+      margin-top: 6px;
+    }
+    .warning-box {
+      background: rgba(255, 193, 7, 0.16);
+      border: 1px solid rgba(255, 214, 102, 0.5);
+      border-radius: 16px;
+      padding: 16px 18px;
+      text-align: left;
+      margin-bottom: 24px;
+      font-size: 14.5px;
+      line-height: 1.65;
+    }
+    .warning-box strong {
+      color: #ffe082;
+      display: block;
+      margin-bottom: 4px;
+      font-size: 15.5px;
+    }
+
+    /* หน้าเนื้อเรื่อง (Story Screen) */
+    .progress-bar {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+    .dot {
+      width: 26px;
+      height: 5px;
+      border-radius: 99px;
+      background: rgba(128, 128, 128, 0.28);
+      transition: 0.4s;
+    }
+    .dot.active { background: currentColor; width: 42px; }
 
     .stage {
-      position: relative;
-      z-index: 10;
       width: 100%;
-      max-width: 460px;
-      margin-top: 26px;
-    }
-
-    .step-card {
-      background: rgba(24, 16, 30, 0.85);
-      backdrop-filter: blur(14px);
-      border: 1px solid rgba(243, 198, 211, 0.38);
-      border-radius: 28px;
-      padding: 24px 18px;
-      text-align: center;
-      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75);
-      display: none;
-      opacity: 0;
-      transform: translateY(15px);
-      transition: opacity 0.7s ease, transform 0.7s ease;
-    }
-
-    .step-card.active {
-      display: block;
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .heart-emblem {
-      width: 58px;
-      height: 58px;
-      margin: 0 auto 12px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #ff8fa3, #a4133c);
+      height: 220px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.2);
       display: flex;
       justify-content: center;
-      align-items: center;
-      font-size: 1.5rem;
-      box-shadow: 0 0 28px rgba(255, 143, 163, 0.5);
-      animation: gentleBeat 2.4s infinite ease-in-out;
+      align-items: flex-end;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      transition: background 1s ease;
     }
-
-    @keyframes gentleBeat {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.08); }
+    .scene-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      font-size: 13px;
+      padding: 4px 12px;
+      border-radius: 99px;
+      background: rgba(0, 0, 0, 0.18);
+      color: inherit;
     }
-
-    .sub-kicker {
-      font-size: 0.72rem;
-      letter-spacing: 2px;
-      color: #ffb3c6;
-      margin-bottom: 6px;
-      font-weight: bold;
-    }
-
-    h1 { font-size: 1.65rem; color: #fff; line-height: 1.3; margin-bottom: 8px; }
-    h2 { font-size: 1.22rem; color: #ffe5ec; margin-bottom: 8px; }
-
-    .soft-divider {
-      width: 60px;
-      height: 1.5px;
-      background: linear-gradient(90deg, transparent, #ffb3c6, transparent);
-      margin: 10px auto;
-    }
-
-    .typing-container {
-      font-size: 0.9rem;
-      line-height: 1.75;
-      color: #f3edf7;
-      min-height: 80px;
-      margin-bottom: 14px;
-      white-space: pre-line;
-      text-align: center;
-    }
-
-    .cursor-blink {
-      display: inline-block;
-      width: 2px;
-      height: 1.05em;
-      background-color: #ffb3c6;
-      vertical-align: middle;
-      margin-left: 3px;
-      animation: blinkCursor 0.75s infinite;
-    }
-
-    @keyframes blinkCursor {
-      0%, 49% { opacity: 1; }
-      50%, 100% { opacity: 0; }
-    }
-
-    .ig-chat-window {
+    .characters-wrap {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 40px;
       width: 100%;
-      height: 285px;
-      background: linear-gradient(160deg, rgba(29, 26, 54, 0.78) 0%, rgba(20, 18, 38, 0.82) 100%);
-      border: 1px solid rgba(168, 85, 247, 0.45);
-      border-radius: 20px;
-      padding: 12px;
-      margin-bottom: 14px;
-      overflow-y: auto;
+      transition: all 0.8s ease;
+    }
+    .char {
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      text-align: left;
-      box-shadow: inset 0 0 25px rgba(0, 0, 0, 0.55);
-      scroll-behavior: smooth;
+      align-items: center;
+      transition: all 0.8s ease;
+    }
+    .char-label { font-size: 12px; margin-top: 4px; opacity: 0.85; }
+
+    .chapter-title { font-size: 23px; font-weight: 600; margin-bottom: 10px; }
+    .story-text {
+      font-size: 16.5px;
+      line-height: 1.7;
+      min-height: 88px;
+      margin-bottom: 18px;
+      opacity: 0.95;
     }
 
-    .ig-chat-window.pink-theme {
-      background: linear-gradient(160deg, rgba(89, 13, 48, 0.78) 0%, rgba(43, 8, 25, 0.85) 100%);
-      border-color: rgba(255, 117, 143, 0.5);
-    }
-
-    .ig-chat-window.unsent-theme {
-      background: linear-gradient(160deg, rgba(20, 20, 28, 0.85) 0%, rgba(10, 10, 15, 0.92) 100%);
-      border: 1px dashed rgba(255, 179, 198, 0.35);
-      height: 295px;
-    }
-
-    .chat-date-stamp {
-      text-align: center;
-      font-size: 0.7rem;
-      color: #e2e8f0;
-      background: rgba(255, 255, 255, 0.1);
-      padding: 3px 10px;
-      border-radius: 12px;
-      align-self: center;
-      margin: 4px 0;
-    }
-
-    .chat-reply-tag {
-      align-self: flex-end;
-      font-size: 0.68rem;
-      color: #fbcfe8;
-      margin-bottom: -4px;
-      padding-right: 6px;
-    }
-
-    .bubble {
-      max-width: 80%;
-      padding: 9px 14px;
-      border-radius: 18px;
-      font-size: 0.87rem;
-      line-height: 1.4;
-      animation: popBubbleSlow 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    @keyframes popBubbleSlow {
-      0% { opacity: 0; transform: translateY(16px) scale(0.9); }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    .bubble.me {
-      align-self: flex-end;
-      background: linear-gradient(135deg, #9333ea, #7e22ce);
-      color: #fff;
-      border-bottom-right-radius: 4px;
-    }
-
-    .pink-theme .bubble.me {
-      background: linear-gradient(135deg, #f472b6, #db2777);
-      box-shadow: 0 4px 12px rgba(219, 39, 119, 0.35);
-    }
-
-    .bubble.unsent {
-      align-self: flex-end;
-      max-width: 86%;
-      background: rgba(255, 179, 198, 0.08);
-      border: 1px dashed rgba(255, 179, 198, 0.42);
-      color: rgba(255, 240, 245, 0.78);
-      border-bottom-right-radius: 4px;
-      text-shadow: 0 0 8px rgba(255, 179, 198, 0.45);
-      animation: ghostFadeFloat 1.1s ease forwards;
-    }
-
-    @keyframes ghostFadeFloat {
-      0% { opacity: 0; filter: blur(4px); transform: translateY(12px); }
-      60% { opacity: 0.85; filter: blur(0px); transform: translateY(0); }
-      100% { opacity: 0.65; filter: blur(0.4px); transform: translateY(0); }
-    }
-
-    .unsent-status {
-      align-self: flex-end;
-      font-size: 0.66rem;
-      color: rgba(255, 179, 198, 0.55);
-      font-style: italic;
-      margin-top: -4px;
-      padding-right: 4px;
-    }
-
-    .bubble.jane {
-      align-self: flex-start;
-      background: #262629;
-      color: #f8fafc;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-bottom-left-radius: 4px;
-    }
-
-    .pink-theme .bubble.jane {
-      background: rgba(58, 12, 34, 0.92);
-      border-color: rgba(255, 143, 163, 0.25);
-    }
-
-    .bubble.emoji-only {
-      background: transparent !important;
-      box-shadow: none !important;
-      border: none !important;
-      font-size: 1.55rem;
-      padding: 2px 6px;
-    }
-
-    .btn-warm {
-      width: 100%;
-      padding: 12px 22px;
-      border: none;
-      border-radius: 50px;
-      background: linear-gradient(135deg, #ff8fa3, #e05780);
-      color: #fff;
-      font-size: 0.92rem;
-      font-weight: bold;
-      cursor: pointer;
-      box-shadow: 0 8px 25px rgba(224, 87, 128, 0.4);
-      transition: opacity 0.4s ease, transform 0.2s;
-    }
-
-    .btn-warm.hidden-btn {
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .btn-warm:active { transform: scale(0.97); }
-
-    .btn-soft-outline {
-      width: 100%;
-      margin-top: 10px;
-      padding: 11px 20px;
-      border-radius: 50px;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      background: rgba(255, 255, 255, 0.05);
-      color: #cbd5e1;
-      font-size: 0.85rem;
-      cursor: pointer;
-    }
-
-    .reply-box { margin-top: 14px; text-align: left; }
-    .reply-box textarea {
-      width: 100%;
-      height: 68px;
-      padding: 10px 14px;
+    .phone-box {
+      display: none;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.2);
       border-radius: 14px;
-      border: 1px solid rgba(255, 179, 198, 0.35);
-      background: rgba(0, 0, 0, 0.45);
-      color: #fff;
-      font-size: 0.86rem;
-      resize: none;
-      outline: none;
-      margin-bottom: 8px;
+      padding: 14px;
+      margin: -4px auto 18px;
+      max-width: 360px;
+      text-align: left;
+      font-size: 14px;
     }
-
-    .dots-indicator {
+    .missed-item {
       display: flex;
-      justify-content: center;
-      gap: 6px;
-      margin-top: 14px;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      color: #ff8585;
     }
+    .missed-item:last-child { border-bottom: none; }
 
-    .dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.2);
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 8px;
     }
+    .btn {
+      flex: 1;
+      padding: 12px 18px;
+      border-radius: 14px;
+      border: none;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .btn-prev { background: rgba(128, 128, 128, 0.25); color: inherit; }
+    .btn-prev:disabled { opacity: 0.3; cursor: not-allowed; }
+    .btn-next {
+      background: #e07a5f;
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(224, 122, 95, 0.35);
+    }
+    .btn-next:hover:not(:disabled) { transform: translateY(-2px); opacity: 0.95; }
 
-    .dot.on {
-      width: 18px;
-      border-radius: 10px;
-      background: #ff8fa3;
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
     }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in { animation: fadeIn 0.7s ease; }
   </style>
 </head>
 <body>
-  <canvas id="ambientCanvas"></canvas>
 
-  <!-- ดึงไฟล์เพลง song.mp3 ที่อัปโหลดไว้คู่กับไฟล์เว็บมาเล่นโดยตรง -->
-  <audio id="bgAudio" src="song.mp3" preload="auto" loop></audio>
+  <!-- ไฟล์เพลงต้องชื่อ song.mp3 วางอยู่โฟลเดอร์เดียวกับ index.html บน GitHub -->
+  <audio id="bgm" src="./song.mp3" loop preload="auto"></audio>
+  <button class="music-btn" id="musicBtn" onclick="toggleMusic()">
+    <span>🎵</span> <span id="musicText">เปิดเพลง</span>
+  </button>
 
-  <div class="top-bar">
-    <div class="tag-for">FOR JANE • จากใจวา</div>
-    <div class="audio-controls">
-      <button class="music-btn" id="playPauseBtn" onclick="toggleAudioPlay()">🎵 เปิดเพลง</button>
-    </div>
-  </div>
+  <div class="container">
 
-  <div class="stage">
-
-    <!-- หน้า 1: หน้าปก -->
-    <div class="step-card active" id="step1">
-      <div class="heart-emblem">🤍</div>
-      <div class="sub-kicker">A LETTER FOR JANE</div>
-      <h1>ถึง... เจน</h1>
-      <div class="soft-divider"></div>
-      <div class="typing-container" id="textBox1"></div>
-      <button class="btn-warm hidden-btn" id="btn1" onclick="goToStep(2, true)">ย้อนดูวันแรกของเรา ✉️</button>
-      <div class="dots-indicator">
-        <div class="dot on"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
-      </div>
-    </div>
-
-    <!-- หน้า 2: ห้องแชทจำลองวันแรกที่เจอกัน (20 ต.ค. 18:51) -->
-    <div class="step-card" id="step2">
-      <div class="sub-kicker">01 • 20 ต.ค. 18:51 น.</div>
-      <h2>จำได้ไหมวันแรกที่เราเจอกัน...</h2>
-      <div class="soft-divider"></div>
-      <div class="typing-container" id="textBox2" style="min-height: 62px; margin-bottom: 10px;"></div>
-      <div class="ig-chat-window" id="igChatBox1"></div>
-      <button class="btn-warm hidden-btn" id="btn2" onclick="goToStep(3, false)">วันที่เธอเดินจากไป ➡️</button>
-      <div class="dots-indicator">
-        <div class="dot"></div><div class="dot on"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
-      </div>
-    </div>
-
-    <!-- หน้า 3: ห้องแชทจำลองตอนจากลา & ข้อความที่วายังทักหาเจนทุกวัน -->
-    <div class="step-card" id="step3">
-      <div class="sub-kicker">02 • 14 ธ.ค. - วันที่ยังรอ</div>
-      <h2>วันที่เธอจากไป... กับข้อความของวา</h2>
-      <div class="soft-divider"></div>
-      <div class="typing-container" id="textBox3" style="min-height: 62px; margin-bottom: 10px;"></div>
-      <div class="ig-chat-window pink-theme" id="igChatBox2"></div>
-      <button class="btn-warm hidden-btn" id="btn3" onclick="goToStep(4, false)">ข้อความที่ส่งไปไม่ถึงเธอ ➡️</button>
-      <div class="dots-indicator">
-        <div class="dot"></div><div class="dot"></div><div class="dot on"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
-      </div>
-    </div>
-
-    <!-- หน้า 4: ข้อความในใจ 5 บรรทัดเลือน ๆ -->
-    <div class="step-card" id="step4">
-      <div class="sub-kicker">03 • UNSENT MESSAGES</div>
-      <h2>ข้อความในใจที่ส่งไปไม่ถึงเธอ...</h2>
-      <div class="soft-divider"></div>
-      <div class="typing-container" id="textBox4" style="min-height: 55px; margin-bottom: 10px;"></div>
-      <div class="ig-chat-window unsent-theme" id="igChatBoxUnsent"></div>
-      <button class="btn-warm hidden-btn" id="btn4" onclick="goToStep(5, false)">อ่านต่ออีกนิดนะ ➡️</button>
-      <div class="dots-indicator">
-        <div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot on"></div><div class="dot"></div><div class="dot"></div>
-      </div>
-    </div>
-
-    <!-- หน้า 5: คำขอโทษและคำสัญญาของวา -->
-    <div class="step-card" id="step5">
-      <div class="sub-kicker">04 • I'M SORRY & PROMISE</div>
-      <h2>เค้าขอโทษนะเธอ...</h2>
-      <div class="soft-divider"></div>
-      <div class="typing-container" id="textBox5"></div>
-      <button class="btn-warm hidden-btn" id="btn5" onclick="goToStep(6, false)">หน้าสุดท้ายแล้วนะ 💌</button>
-      <div class="dots-indicator">
-        <div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot on"></div><div class="dot"></div>
-      </div>
-    </div>
-
-    <!-- หน้า 6: ขอโอกาสกลับมาเริ่มต้นใหม่ -->
-    <div class="step-card" id="step6">
-      <div class="heart-emblem">🥺❤️</div>
-      <div class="sub-kicker">05 • COME BACK TO ME</div>
-      <h2>กลับมาหาเค้านะเจน</h2>
-      <div class="soft-divider"></div>
-      <div class="typing-container" id="textBox6" style="min-height: 75px;"></div>
-
-      <div id="finalChoices" style="opacity: 0; transition: opacity 0.6s ease; pointer-events: none;">
-        <button class="btn-warm" onclick="janeResponse('yes')">ให้โอกาสกลับมาคุยกันอีกครั้ง 🤍</button>
-        <button class="btn-soft-outline" onclick="janeResponse('think')">ขอเวลาคิดดูก่อนนะ</button>
-
-        <div class="reply-box">
-          <textarea id="janeNote" placeholder="หรือถ้าเธออยากพิมพ์อะไรบอกเค้า... พิมพ์ไว้ตรงนี้ได้เลยนะ"></textarea>
-          <button class="btn-soft-outline" style="margin-top:0; border-color:#ffb3c6; color:#ffe5ec;" onclick="showSummaryCard()">💌 ส่งข้อความให้เค้า</button>
-        </div>
-      </div>
-
-      <div class="dots-indicator">
-        <div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot on"></div>
-      </div>
-    </div>
-
-    <!-- หน้าสรุปคำตอบของเจน -->
-    <div class="step-card" id="stepFinal">
-      <div class="heart-emblem" id="finalIcon">💖</div>
-      <div class="sub-kicker">FROM JANE</div>
-      <h2 id="finalHeadline">ขอบคุณที่เปิดอ่านจนจบนะเธอ</h2>
-      <div class="soft-divider"></div>
-      <p id="finalResultText" style="font-size: 0.92rem; line-height: 1.75; background: rgba(255,255,255,0.06); padding: 16px; border-radius: 16px; margin-bottom: 16px; white-space: pre-line;"></p>
-      <p style="font-size: 0.8rem; color: #ffb3c6;">
-        📸 แคปหน้าจอนี้ส่งกลับมาให้เค้าหน่อยนะ... เค้ารอเธออยู่เสมอ
+    <!-- หน้า 1: หน้ากดเริ่ม (Cover Screen) -->
+    <div id="coverScreen" class="screen active">
+      <div class="cover-icon">📞</div>
+      <h1 class="cover-title">อย่าให้คำว่า "เดี๋ยว"<br/>สายเกินไป</h1>
+      <p class="cover-subtitle">
+        เรื่องราวสั้นๆ ของคนที่ออกมาทำงานไกลบ้าน<br/>
+        จนลืมไปว่า... มีใครบางคนกำลังรอสายอยู่เสมอ
       </p>
+      <button class="start-btn" onclick="goToGuide()">เริ่มต้นเรื่องราว</button>
+      <div class="cover-note">แนะนำให้เปิดเสียงหรือใส่หูฟังเพื่ออรรถรสที่ดีขึ้น</div>
+    </div>
+
+    <!-- หน้า 2: คู่มือการเล่น + คำเตือนสำหรับคนที่จิตใจอ่อนไหว -->
+    <div id="guideScreen" class="screen">
+      <h2 class="guide-title">คู่มือการอ่านและคำแนะนำ</h2>
+
+      <div class="guide-box">
+        <strong>วิธีใช้งานเว็บไซต์:</strong>
+        <ul>
+          <li>กดปุ่ม <strong>"หน้าต่อไป →"</strong> เพื่อดำเนินเรื่องทีละฉาก และกด <strong>"← ย้อนกลับ"</strong> เพื่อดูฉากก่อนหน้า</li>
+          <li>ด้านบนจะมีตัวละครจำลองที่จะค่อยๆ เติบโตและเปลี่ยนไปตามช่วงวัย</li>
+          <li>คุณสามารถกดปุ่ม <strong>"เปิด/ปิดเพลง"</strong> ที่มุมขวาบนได้ตลอดเวลา</li>
+        </ul>
+      </div>
+
+      <div class="warning-box">
+        <strong>⚠️ คำแนะนำสำหรับผู้ที่มีจิตใจอ่อนไหว</strong>
+        เนื้อหาต่อไปนี้มีการกล่าวถึงความห่างเหิน การคิดถึงครอบครัว และการสูญเสียบุคคลอันเป็นที่รัก
+        หากคุณกำลังอยู่ในช่วงเวลาที่อ่อนไหวหรือรู้สึกไม่สบายใจ สามารถกดหยุดพัก ปิดเพลง หรือกดปิดหน้าเว็บได้ทันทีครับ
+      </div>
+
+      <div class="controls">
+        <button class="btn btn-prev" onclick="showScreen('coverScreen')">← กลับหน้าแรก</button>
+        <button class="btn btn-next" onclick="startStory()">ฉันพร้อมแล้ว เริ่มอ่าน →</button>
+      </div>
+    </div>
+
+    <!-- หน้า 3: เนื้อเรื่องหลัก (Story Screen) -->
+    <div id="storyScreen" class="screen">
+      <div class="progress-bar" id="progressBar"></div>
+
+      <div class="stage" id="stage">
+        <div class="scene-badge" id="sceneBadge">วัยเด็ก</div>
+        <div class="characters-wrap" id="charactersWrap"></div>
+      </div>
+
+      <div id="textWrap">
+        <h1 class="chapter-title" id="chapterTitle"></h1>
+        <p class="story-text" id="storyText"></p>
+      </div>
+
+      <div class="phone-box" id="phoneBox"></div>
+
+      <div class="controls">
+        <button class="btn btn-prev" id="prevBtn" onclick="changePage(-1)">← ย้อนกลับ</button>
+        <button class="btn btn-next" id="nextBtn" onclick="changePage(1)">หน้าต่อไป →</button>
+      </div>
     </div>
 
   </div>
   <script>
-    const storyScripts = {
-      1: "เค้าตั้งใจทำเว็บนี้ขึ้นมาให้เธอโดยเฉพาะเลยนะ...\nไม่ได้อยากจะกวนใจหรือกดดันอะไรเธอเลย\nแค่อยากขอเวลาสักแป๊บ ให้เธอได้ลองอ่านความรู้สึกที่เค้ากำลังนั่งพิมพ์บอกเธอตรงนี้",
+    // ระบบเพลงประกอบ ./song.mp3
+    const bgm = document.getElementById('bgm');
+    const musicText = document.getElementById('musicText');
+    let isPlaying = false;
 
-      2: "จำได้ไหมวันแรกที่เราคุยกัน...\nวันที่ 20 ต.ค. ตอน 18:51 น. วันที่เค้าเป็นฝ่ายทักไปตอบสตอรี่เธอเอง\nดูแชทวันนั้นทีไร เค้าก็ยังยิ้มตามทุกครั้งเลยนะเธอ...",
-
-      3: "จนมาถึงวันที่เธอพิมพ์ข้อความบอกลาเค้า...\nและทุกวันที่ผ่านมา เค้าก็ยังคงทักไปบอกมอนิ่ง บอกให้เธอกินข้าว และรอเธออยู่ตรงนี้เสมอ...",
-
-      4: "มีอีกหลายคำที่เค้าพิมพ์ลงไปในช่องแชททุกคืน...\nแต่สุดท้ายก็ต้องกดลบออก เพราะไม่กล้าส่งไปรบกวนเธอ...",
-
-      5: "เค้าขอโทษจริง ๆ นะเธอ... ที่ผ่านมาทำตัวไม่น่ารักและดูแลความรู้สึกของเธอได้ไม่ดีพอ\nตั้งแต่วันที่ไม่มีเธอ เค้าถึงรู้ว่าเธอสำคัญกับชีวิตเค้ามากแค่ไหน\nเค้าสัญญาว่าจะใจเย็นลง รับฟังเธอมากขึ้น และโตไปพร้อมกับเธอให้ได้",
-
-      6: "ไม่ว่าเธอจะตัดสินใจยังไง เค้าก็เคารพการตัดสินใจของเธอเสมอนะ\nแต่ถ้าหัวใจของเธอยังพอมีพื้นที่เหลือให้เค้าบ้าง...\nกลับมาเริ่มต้นใหม่กับเค้านะเจน เค้ารักและคิดถึงเธอเสมอ"
-    };
-
-    const firstChatData = new Array(
-      { type: 'date', text: '20 ต.ค. 18:51' },
-      { type: 'tag',  text: 'คุณตอบกลับสตอรี่ของเขา' },
-      { type: 'me',   text: 'อุ้ยยน่ารักจังคับ' },
-      { type: 'jane', text: '👉👈', emoji: true },
-      { type: 'jane', text: 'อุ้ยตกใจหมดเลยค่ะ' },
-      { type: 'jane', text: 'ว่าใครทักมา555' },
-      { type: 'me',   text: 'ใครทักมาล่ะ' },
-      { type: 'me',   text: '😆😆', emoji: true },
-      { type: 'jane', text: 'กรี๊ดค่ะ ไม่คิดว่าจะฟอลกลับ' },
-      { type: 'me',   text: 'กรี๊ดอารายย' },
-      { type: 'jane', text: 'อย่าชมเยอะเดะแฟนพี่หึง😆' },
-      { type: 'me',   text: 'พี่โสดนะ ไม่มีของใคร ดูโน้ตพี่ดิ' },
-      { type: 'jane', text: 'มาคงมาขาย👉👈' },
-      { type: 'me',   text: 'ช่ายย เหงามั่กๆ มาอยู่ข้างๆนี่มา อะหยอกกก' },
-      { type: 'jane', text: 'อ่ะย้อเย้นนนน' },
-      { type: 'me',   text: 'มากอดมา 🫣😛' },
-      { type: 'jane', text: 'ขนาดนี้มาหอมที!!!!' },
-      { type: 'me',   text: 'มากอดเค้าเลย 🫣😛' },
-      { type: 'jane', text: 'มากงมากอด?? มาหอมแก้มที😆' },
-      { type: 'me',   text: 'มาสิคะะอ้วน ขอกอดที' }
-    );
-
-    const farewellChatData = new Array(
-      { type: 'jane', text: 'ต่างคนต่างไปโตกันมั้ยวา' },
-      { type: 'jane', text: 'ไม่ใช่การอยู่ด้วยมันไม่โตนะ' },
-      { type: 'jane', text: 'แต่เราโตไม่ทันกันจริงๆ' },
-      { type: 'jane', text: 'ถ้ามันใช่สักวันมันจะกลับมาหากัน' },
-      { type: 'jane', text: 'แค่วันนี้เจนเด็กไปส่วนวาโตไป' },
-      { type: 'jane', text: 'เจนรักวาตลอดนะ' },
-      { type: 'jane', text: 'แต่รึเราไม่เข้ากัน?' },
-      { type: 'jane', text: 'เจนอยากอยู่กับวามากๆ' },
-      { type: 'jane', text: 'เจนพยายามปรับความเข้าใจตัวเอง' },
-      { type: 'jane', text: 'เพราะอยากมีวา' },
-      { type: 'jane', text: 'เจนลังเลนะวา' },
-      { type: 'jane', text: 'รึเราไม่ควรไปต่อ' },
-      { type: 'date', text: '14 ธ.ค. 07:44' },
-      { type: 'me',   text: 'มอนิ่งง💖' },
-      { type: 'me',   text: '😚', emoji: true },
-      { type: 'date', text: '14 ธ.ค. 09:38' },
-      { type: 'tag',  text: 'คุณตอบกลับสตอรี่ของเขา' },
-      { type: 'me',   text: 'ดูแก้มมมจิ😍😍' },
-      { type: 'date', text: '14 ธ.ค. 11:00' },
-      { type: 'me',   text: 'กินข้าวด้วยนะะ เดะจะปวดท้องเอาา เป็นห่วงรู้มั้ยย' },
-      { type: 'date', text: '14 ธ.ค. 12:07' },
-      { type: 'me',   text: 'พักอายางงงงง คืนนี้ไลฟ์กานนนน😍' },
-      { type: 'date', text: '14 ธ.ค. 16:49' },
-      { type: 'me',   text: 'คิดถึงจางงเลยยย' },
-      { type: 'date', text: '15 ธ.ค. 07:48' },
-      { type: 'me',   text: 'มอนิ่งงงค้าบบ กินข้าวด้วยนะ เดี๋ยวปวดท้อง' },
-      { type: 'date', text: 'พุธ 00:47 น.' },
-      { type: 'me',   text: 'เจนรอวาแปป นอนแย้วหยอ 🥺 ฝันดีน้าาาา' },
-      { type: 'date', text: 'พฤหัส 23:10 น.' },
-      { type: 'me',   text: 'นอนก่อนนะฝันดีน้าาา' },
-      { type: 'me',   text: 'เค้าคิดถึงเธอนะ🥺' }
-    );
-
-    const unsentChatData = new Array(
-      { type: 'date',   text: 'ข้อความที่พิมพ์ไว้... แต่ลบออกก่อนกดส่ง' },
-      { type: 'unsent', text: 'ทุกคืนที่ไม่มีเธออยู่ข้าง ๆ โลกของเค้ามันเงียบเหงามากเลยรู้ไหม' },
-      { type: 'unsent', text: 'เค้ายังเปิดอ่านแชทเก่าของเราซ้ำ ๆ และรอการแจ้งเตือนจากเธอทุกวัน' },
-      { type: 'unsent', text: 'ไม่ว่าที่ผ่านมาเราจะต้องห่างกันเพราะอะไร เค้าพร้อมจะปรับปรุงตัวและโตไปพร้อมกับเธอ' },
-      { type: 'unsent', text: 'ขอแค่เธอยังไม่ลืมกัน... กลับมาเริ่มต้นใหม่กับเค้าอีกครั้งได้ไหมเจน' },
-      { type: 'unsent', text: 'เค้ายังรักและรอการกลับมาของเธออยู่ตรงนี้เสมอเลยนะ 🥺🤍' },
-      { type: 'status', text: '✕ ลบข้อความแล้ว (ส่งไปไม่ถึงเธอสักที...)' }
-    );
-
-    let typingTimer = null;
-    let chatReplayTimer = null;
-    let isChatMode = false;
-
-    function startKeyboardTyping(stepNum) {
-      clearInterval(typingTimer);
-      clearInterval(chatReplayTimer);
-      isChatMode = (stepNum === 2 || stepNum === 3 || stepNum === 4);
-
-      const box = document.getElementById('textBox' + stepNum);
-      const fullStr = storyScripts[stepNum];
-      box.innerHTML = '<span class="cursor-blink"></span>';
-
-      const btn = document.getElementById('btn' + stepNum);
-      if (btn) btn.classList.add('hidden-btn');
-      if (stepNum === 6) {
-        const fc = document.getElementById('finalChoices');
-        fc.style.opacity = '0';
-        fc.style.pointerEvents = 'none';
-      }
-
-      let charIndex = 0;
-      typingTimer = setInterval(function() {
-        if (charIndex < fullStr.length) {
-          box.innerHTML = fullStr.substring(0, charIndex + 1) + '<span class="cursor-blink"></span>';
-          charIndex++;
-        } else {
-          clearInterval(typingTimer);
-          if (stepNum === 2) {
-            runSimulatedChat('igChatBox1', firstChatData, 'btn2', 1650);
-          } else if (stepNum === 3) {
-            runSimulatedChat('igChatBox2', farewellChatData, 'btn3', 1550);
-          } else if (stepNum === 4) {
-            runSimulatedChat('igChatBoxUnsent', unsentChatData, 'btn4', 2100);
-          } else {
-            if (btn) btn.classList.remove('hidden-btn');
-            if (stepNum === 6) {
-              const fc = document.getElementById('finalChoices');
-              fc.style.opacity = '1';
-              fc.style.pointerEvents = 'auto';
-            }
-          }
-        }
-      }, 45);
+    function playMusicAuto() {
+      bgm.play().then(() => {
+        isPlaying = true;
+        musicText.textContent = 'ปิดเพลง';
+      }).catch(() => {
+        musicText.textContent = 'เปิดเพลง';
+      });
     }
 
-    function runSimulatedChat(boxId, dataList, nextBtnId, intervalMs) {
-      const chatBox = document.getElementById(boxId);
-      chatBox.innerHTML = '';
-      let msgIdx = 0;
-
-      function pushNextBubble() {
-        if (msgIdx >= dataList.length) {
-          clearInterval(chatReplayTimer);
-          document.getElementById(nextBtnId).classList.remove('hidden-btn');
-          return;
-        }
-
-        const item = dataList[msgIdx];
-        const el = document.createElement('div');
-
-        if (item.type === 'date') {
-          el.className = 'chat-date-stamp';
-          el.textContent = item.text;
-        } else if (item.type === 'tag') {
-          el.className = 'chat-reply-tag';
-          el.textContent = item.text;
-        } else if (item.type === 'status') {
-          el.className = 'unsent-status';
-          el.textContent = item.text;
-        } else {
-          el.className = 'bubble ' + item.type + (item.emoji ? ' emoji-only' : '');
-          el.textContent = item.text;
-        }
-
-        chatBox.appendChild(el);
-        chatBox.scrollTop = chatBox.scrollHeight;
-        msgIdx++;
-      }
-
-      pushNextBubble();
-      chatReplayTimer = setInterval(pushNextBubble, intervalMs);
-    }
-    function toggleAudioPlay() {
-      const audio = document.getElementById('bgAudio');
-      const ppBtn = document.getElementById('playPauseBtn');
-
-      if (audio.paused) {
-        audio.play().then(function() {
-          ppBtn.textContent = "⏸️ พักเพลง";
-        }).catch(function() {
-          alert("ไม่พบไฟล์เพลง song.mp3 กรุณาตรวจสอบว่าอัปโหลดไฟล์ชื่อ song.mp3 ไว้คู่กับไฟล์หน้าเว็บแล้ว");
+    function toggleMusic() {
+      if (!isPlaying) {
+        bgm.play().then(() => {
+          isPlaying = true;
+          musicText.textContent = 'ปิดเพลง';
+        }).catch(() => {
+          alert('ไม่พบไฟล์ song.mp3 ในโฟลเดอร์เดียวกัน หรือกำลังโหลดไฟล์จาก GitHub Pages');
         });
       } else {
-        audio.pause();
-        ppBtn.textContent = "🎵 เปิดเพลง";
+        bgm.pause();
+        isPlaying = false;
+        musicText.textContent = 'เปิดเพลง';
       }
     }
 
-    function goToStep(stepNum, autoStartAudio) {
-      const audio = document.getElementById('bgAudio');
-      const ppBtn = document.getElementById('playPauseBtn');
-
-      if (autoStartAudio && audio.paused) {
-        audio.play().then(function() {
-          ppBtn.textContent = "⏸️ พักเพลง";
-        }).catch(function() {});
-      }
-
-      const cards = document.querySelectorAll('.step-card');
-      for (let i = 0; i < cards.length; i++) cards[i].classList.remove('active');
-      document.getElementById('step' + stepNum).classList.add('active');
-      startKeyboardTyping(stepNum);
+    // สลับหน้าจอ Cover / Guide / Story
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
     }
 
-    function janeResponse(choice) {
-      const note = document.getElementById('janeNote').value.trim();
-      const cards = document.querySelectorAll('.step-card');
-      for (let i = 0; i < cards.length; i++) cards[i].classList.remove('active');
-      document.getElementById('stepFinal').classList.add('active');
+    function goToGuide() {
+      playMusicAuto();
+      showScreen('guideScreen');
+    }
 
-      if (choice === 'yes') {
-        document.getElementById('finalIcon').textContent = "🥰🤍";
-        document.getElementById('finalHeadline').textContent = "ขอบคุณที่ให้โอกาสเค้านะเธอ!";
-        document.getElementById('finalResultText').textContent =
-          "เจนตอบว่า: \"ให้โอกาสกลับมาคุยกันอีกครั้ง 🤍\"" +
-          (note ? "\n\nข้อความจากเธอ: \"" + note + "\"" : "\n\nเค้าสัญญาว่าจะดูแลอ้วนให้ดีที่สุดเลยครับ");
-        spawnHeartShower();
+    function startStory() {
+      if (!isPlaying) playMusicAuto();
+      current = 0;
+      showScreen('storyScreen');
+      renderPage();
+    }
+
+    // ฟังก์ชันสร้าง SVG ตัวละคร "เรา"
+    function getMeSVG(stage) {
+      if (stage === 'child') {
+        return `
+          <svg width="80" height="105" viewBox="0 0 80 105" style="animation: float 3s ease-in-out infinite;">
+            <circle cx="40" cy="34" r="18" fill="#fcd5b5"/>
+            <path d="M22 30 Q40 8 58 30 Q50 18 40 20 Q30 18 22 30" fill="#2d241e"/>
+            <circle cx="34" cy="34" r="2.2" fill="#2d241e"/>
+            <circle cx="46" cy="34" r="2.2" fill="#2d241e"/>
+            <path d="M35 42 Q40 46 45 42" stroke="#2d241e" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <rect x="24" y="54" width="32" height="32" rx="10" fill="#f4a261"/>
+            <rect x="27" y="84" width="10" height="16" rx="4" fill="#3d5a80"/>
+            <rect x="43" y="84" width="10" height="16" rx="4" fill="#3d5a80"/>
+          </svg>
+          <div class="char-label">เรา (วัยเด็ก)</div>
+        `;
+      } else if (stage === 'teen') {
+        return `
+          <svg width="85" height="135" viewBox="0 0 85 135" style="animation: float 3s ease-in-out infinite;">
+            <circle cx="42" cy="30" r="18" fill="#f8cba6"/>
+            <path d="M23 27 Q42 4 61 27 Q52 14 42 15 Q32 14 23 27" fill="#1f1a17"/>
+            <circle cx="36" cy="30" r="2.2" fill="#1f1a17"/>
+            <circle cx="48" cy="30" r="2.2" fill="#1f1a17"/>
+            <path d="M38 39 Q42 41 46 39" stroke="#1f1a17" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <rect x="22" y="50" width="40" height="46" rx="10" fill="#457b9d"/>
+            <rect x="26" y="94" width="13" height="34" rx="5" fill="#1d3557"/>
+            <rect x="45" y="94" width="13" height="34" rx="5" fill="#1d3557"/>
+            <rect x="64" y="88" width="18" height="28" rx="4" fill="#e76f51"/>
+            <line x1="73" y1="74" x2="73" y2="88" stroke="#333" stroke-width="3"/>
+          </svg>
+          <div class="char-label">เรา (ย้ายไปทำงาน)</div>
+        `;
+      } else if (stage === 'adult-busy') {
+        return `
+          <svg width="95" height="150" viewBox="0 0 95 150">
+            <circle cx="45" cy="28" r="18" fill="#e8be9e"/>
+            <path d="M27 25 Q45 5 63 25 Z" fill="#181818"/>
+            <circle cx="39" cy="28" r="2.2" fill="#181818"/>
+            <circle cx="51" cy="28" r="2.2" fill="#181818"/>
+            <line x1="40" y1="37" x2="50" y2="37" stroke="#181818" stroke-width="2"/>
+            <rect x="23" y="48" width="44" height="54" rx="10" fill="#2b2d42"/>
+            <polygon points="45,48 39,66 45,76 51,66" fill="#edf2f4"/>
+            <rect x="29" y="100" width="14" height="40" rx="5" fill="#1a1c29"/>
+            <rect x="48" y="100" width="14" height="40" rx="5" fill="#1a1c29"/>
+            <rect x="62" y="64" width="18" height="12" rx="2" fill="#90e0ef"/>
+          </svg>
+          <div class="char-label">เรา (วัยทำงาน)</div>
+        `;
       } else {
-        document.getElementById('finalIcon').textContent = "🌷";
-        document.getElementById('finalHeadline').textContent = "เค้าเข้าใจและรอเธอเสมอนะ";
-        document.getElementById('finalResultText').textContent =
-          "เจนตอบว่า: \"ขอเวลาคิดดูก่อนนะ\"" +
-          (note ? "\n\nข้อความจากเธอ: \"" + note + "\"" : "\n\nไม่รีบเลยนะเธอ เธอสบายใจเมื่อไหร่ทักหาเค้าได้ตลอดเลย");
+        return `
+          <svg width="95" height="150" viewBox="0 0 95 150">
+            <circle cx="45" cy="34" r="18" fill="#d9b293"/>
+            <path d="M27 31 Q45 11 63 31 Z" fill="#111"/>
+            <line x1="36" y1="36" x2="41" y2="38" stroke="#111" stroke-width="2"/>
+            <line x1="54" y1="36" x2="49" y2="38" stroke="#111" stroke-width="2"/>
+            <path d="M40 44 Q45 40 50 44" stroke="#111" stroke-width="2" fill="none"/>
+            <rect x="23" y="54" width="44" height="52" rx="10" fill="#1c1f26"/>
+            <rect x="29" y="104" width="14" height="38" rx="5" fill="#0f1115"/>
+            <rect x="48" y="104" width="14" height="38" rx="5" fill="#0f1115"/>
+          </svg>
+          <div class="char-label">เรา (วันที่สายไป)</div>
+        `;
       }
     }
 
-    function showSummaryCard() {
-      const note = document.getElementById('janeNote').value.trim();
-      if (!note) {
-        alert("พิมพ์ข้อความที่อยากบอกเค้าก่อนกดส่งนะครับ");
+    // ฟังก์ชันสร้าง SVG ตัวละคร "แม่"
+    function getMomSVG(stage) {
+      if (stage === 'gone') {
+        return `
+          <div style="opacity:0.35; text-align:center;">
+            <svg width="90" height="145" viewBox="0 0 90 145">
+              <circle cx="45" cy="30" r="18" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="4 4"/>
+              <rect x="22" y="52" width="46" height="58" rx="16" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="4 4"/>
+            </svg>
+            <div class="char-label">แม่ (ไม่อยู่แล้ว)</div>
+          </div>
+        `;
+      }
+      const hairColor = stage === 'young' ? '#2d241e' : (stage === 'middle' ? '#5c5552' : '#d6d3d1');
+      const shirtColor = stage === 'young' ? '#e76f51' : (stage === 'middle' ? '#8d99ae' : '#6c757d');
+      const mouth = stage === 'old'
+        ? `<path d="M40 39 Q45 37 50 39" stroke="#2d241e" stroke-width="2" fill="none"/>`
+        : `<path d="M39 38 Q45 43 51 38" stroke="#2d241e" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+      return `
+        <svg width="90" height="145" viewBox="0 0 90 145" style="${stage === 'young' ? 'animation: float 3s ease-in-out infinite;' : ''}">
+          <circle cx="45" cy="12" r="9" fill="${hairColor}"/>
+          <circle cx="45" cy="30" r="18" fill="#f5cba7"/>
+          <path d="M27 28 Q45 8 63 28 Q54 18 45 19 Q36 18 27 28" fill="${hairColor}"/>
+          <circle cx="39" cy="30" r="2.2" fill="#2d241e"/>
+          <circle cx="51" cy="30" r="2.2" fill="#2d241e"/>
+          ${mouth}
+          <rect x="23" y="50" width="44" height="52" rx="14" fill="${shirtColor}"/>
+          <rect x="28" y="100" width="14" height="36" rx="5" fill="#4a4e69"/>
+          <rect x="48" y="100" width="14" height="36" rx="5" fill="#4a4e69"/>
+        </svg>
+        <div class="char-label">${stage === 'young' ? 'แม่ (วัยสาว)' : stage === 'middle' ? 'แม่ (เริ่มมีผมหงอก)' : 'แม่ (แก่ชรา)'}</div>
+      `;
+    }
+
+    // =========================================================================
+    // ระบบ 3D Particle Canvas (เม็ดแสงเรืองแสงนับหมื่น/หลายพันจุดประกอบร่างเป็นแม่โบกมือ)
+    // =========================================================================
+    let particleAnimId = null;
+
+    function startMomParticles(canvas) {
+      stopMomParticles();
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width = canvas.offsetWidth || 620;
+      const H = canvas.height = 220;
+
+      // สุ่มตำแหน่งจุดเป้าหมายให้เป็นรูปร่างแม่ (มวยผม, ศีรษะ, ลำตัว, แขนซ้าย, แขนขวาโบก)
+      const cx = W / 2;
+      const baseY = H - 22;
+      const particles = [];
+      // ใช้ ~2,800 เม็ดเรืองแสง (ลื่นไหลทั้งบนมือถือและ PC แต่ให้ความรู้สึกเหมือนละอองแสงนับหมื่น)
+      const COUNT = 2800;
+
+      for (let i = 0; i < COUNT; i++) {
+        const part = Math.random();
+        let tx = 0, ty = 0, isWaveArm = false;
+
+        if (part < 0.06) {
+          // มวยผมแม่
+          const a = Math.random() * Math.PI * 2;
+          const r = Math.sqrt(Math.random()) * 9;
+          tx = cx + Math.cos(a) * r;
+          ty = baseY - 156 + Math.sin(a) * r;
+        } else if (part < 0.24) {
+          // ศีรษะ
+          const a = Math.random() * Math.PI * 2;
+          const r = Math.sqrt(Math.random()) * 20;
+          tx = cx + Math.cos(a) * r;
+          ty = baseY - 134 + Math.sin(a) * r;
+        } else if (part < 0.68) {
+          // ลำตัว / ชุดกระโปรงแม่ (ทรงเอ)
+          const t = Math.random();
+          const halfW = 18 + t * 24;
+          tx = cx + (Math.random() * 2 - 1) * halfW;
+          ty = baseY - 110 + t * 100;
+        } else if (part < 0.80) {
+          // แขนซ้ายแนบตัว
+          const t = Math.random();
+          tx = cx - 22 - t * 10 + (Math.random() * 6 - 3);
+          ty = baseY - 102 + t * 48;
+        } else {
+          // แขนขวา (ชูขึ้นโบกมือลา)
+          const t = Math.random();
+          tx = cx + 18 + t * 34 + (Math.random() * 6 - 3);
+          ty = baseY - 102 - t * 36 + (Math.random() * 5 - 2.5);
+          isWaveArm = true;
+        }
+
+        // จุดเริ่มต้นแบบ 3D กระจายเต็มจอ
+        const angle = Math.random() * Math.PI * 2;
+        const dist = 120 + Math.random() * 260;
+        particles.push({
+          x: cx + Math.cos(angle) * dist,
+          y: H / 2 + Math.sin(angle) * dist,
+          z: (Math.random() - 0.5) * 200,
+          tx, ty,
+          isWaveArm,
+          speed: 0.02 + Math.random() * 0.035,
+          size: 0.8 + Math.random() * 1.9,
+          hue: Math.random() < 0.7 ? '255, 224, 150' : '255, 250, 235',
+          alpha: 0.35 + Math.random() * 0.65,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+
+      let time = 0;
+      function animate() {
+        time += 0.04;
+        // พื้นหลังมืดแบบค่อยๆ เฟดเกิดหางแสงเรืองๆ
+        ctx.fillStyle = 'rgba(10, 8, 12, 0.28)';
+        ctx.fillRect(0, 0, W, H);
+
+        // วาดแสงออร่าด้านหลังรูปแม่
+        const glow = ctx.createRadialGradient(cx, baseY - 90, 10, cx, baseY - 90, 115);
+        glow.addColorStop(0, 'rgba(255, 210, 130, 0.16)');
+        glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, W, H);
+
+        // หมุนแกน Y เบาๆ ให้รู้สึกมีมิติ 3D
+        const rotY = Math.sin(time * 0.4) * 0.18;
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          let targetX = p.tx;
+          let targetY = p.ty;
+
+          // ถ้าเป็นแขนขวา ให้โบกมือไปมาอย่างนุ่มนวล
+          if (p.isWaveArm) {
+            const dx = p.tx - (cx + 18);
+            const dy = p.ty - (baseY - 102);
+            const waveAngle = Math.sin(time * 2.2) * 0.28;
+            targetX = (cx + 18) + dx * Math.cos(waveAngle) - dy * Math.sin(waveAngle);
+            targetY = (baseY - 102) + dx * Math.sin(waveAngle) + dy * Math.cos(waveAngle);
+          }
+
+          // เอฟเฟกต์มิติ 3D (Perspective)
+          const offsetX = targetX - cx;
+          const rotatedX = cx + offsetX * Math.cos(rotY);
+          const floatY = Math.sin(time + p.phase) * 1.2;
+
+          p.x += (rotatedX - p.x) * p.speed;
+          p.y += (targetY + floatY - p.y) * p.speed;
+
+          const twinkle = 0.7 + 0.3 * Math.sin(time * 2 + p.phase);
+          ctx.fillStyle = `rgba(${p.hue}, ${p.alpha * twinkle})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // ข้อความเล็กๆ ลอยข้างใต้แสง
+        ctx.fillStyle = 'rgba(255, 236, 179, 0.8)';
+        ctx.font = '13px Kanit, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('แม่ยังคงโบกมือ... และมองดูลูกอยู่เสมอนะ', cx, H - 6);
+
+        particleAnimId = requestAnimationFrame(animate);
+      }
+
+      ctx.fillStyle = '#0a080c';
+      ctx.fillRect(0, 0, W, H);
+      animate();
+    }
+
+    function stopMomParticles() {
+      if (particleAnimId) {
+        cancelAnimationFrame(particleAnimId);
+        particleAnimId = null;
+      }
+    }
+
+    // เนื้อเรื่องละเอียด 20 หน้า
+    const pages = [
+      {
+        badge: 'หน้า 1 / 20 • วัยเด็ก',
+        bg: '#fff6ea', color: '#3a2e25',
+        title: 'เสียงปลุกที่อบอุ่นที่สุดในโลก',
+        text: 'ตอนเด็กๆ ทุกเช้าจะเริ่มต้นด้วยเสียงแม่เรียกชื่อเราเบาๆ พร้อมกลิ่นกับข้าวร้อนๆ ในครัว ตอนนั้นเรารู้สึกว่าบ้านคือสถานที่ที่ปลอดภัยที่สุดในโลก และแม่คือคนที่อยู่ตรงนั้นเสมอ',
+        me: 'child', mom: 'young', gap: '16px', phoneHtml: ''
+      },
+      {
+        badge: 'หน้า 2 / 20 • วัยเด็ก',
+        bg: '#fdf2e3', color: '#3a2e25',
+        title: 'มื้อเย็นที่ธรรมดาแต่มีค่า',
+        text: 'หลังกลับจากโรงเรียน แม่จะถามคำเดิมทุกวันว่า "วันนี้เหนื่อยไหมลูก" แล้วก็ตักกับข้าวชิ้นที่ดีที่สุดใส่จานเราเสมอ โดยที่เราไม่เคยสังเกตเลยว่าแม่เองก็เหนื่อยเหมือนกัน',
+        me: 'child', mom: 'young', gap: '18px', phoneHtml: ''
+      },
+      {
+        badge: 'หน้า 3 / 20 • วัยเด็ก',
+        bg: '#fbead6', color: '#3a2e25',
+        title: 'มือที่คอยเช็ดน้ำตา',
+        text: 'ทุกครั้งที่หกล้มหรือร้องไห้ แม่จะเป็นคนแรกที่วิ่งเข้ามาปลอบ แล้วบอกว่า "ไม่เป็นไรนะลูก แม่ยังอยู่ตรงนี้" ตอนนั้นเราเชื่อสนิทใจว่าแม่จะอยู่กับเราไปตลอดกาล',
+        me: 'child', mom: 'young', gap: '20px', phoneHtml: ''
+      },
+      {
+        badge: 'หน้า 4 / 20 • วัยเด็ก',
+        bg: '#f7e1c8', color: '#3a2e25',
+        title: 'คำสัญญาของเด็กคนหนึ่ง',
+        text: 'เราเคยบอกแม่เล่นๆ ว่า "โตขึ้นจะทำงานหาเงินเยอะๆ ซื้อของแพงๆ ให้แม่นะ" แม่หัวเราะแล้วลูบหัวเรา บอกว่า "แม่ไม่เอาอะไรหรอก ขอแค่ลูกเป็นคนดีและกลับมาหาแม่บ่อยๆ ก็พอ"',
+        me: 'child', mom: 'young', gap: '24px', phoneHtml: ''
+      },
+      {
+        badge: 'หน้า 5 / 20 • วัยเรียนจบ',
+        bg: '#f4e3cf', color: '#3d3028',
+        title: 'วันที่ต้องเก็บกระเป๋าออกจากบ้าน',
+        text: 'พอโตขึ้น เราได้งานทำที่เมืองใหญ่ กระเป๋าเดินทางใบใหญ่ถูกวางไว้หน้าประตูบ้าน แม่ยัดของกินแห้งๆ กับน้ำพริกใส่ถุงให้จนเต็ม บอกว่า "ไปอยู่ที่นู่นจะได้ไม่ต้องอด"',
+        me: 'teen', mom: 'young', gap: '60px', phoneHtml: ''
+      },
+      {
+        badge: 'หน้า 6 / 20 • ออกเดินทาง',
+        bg: '#ead8c5', color: '#3d3028',
+        title: 'เงาของแม่ที่กระจกมองหลัง',
+        text: 'ตอนรถเริ่มเคลื่อนออกจากหน้าบ้าน เราหันไปมองแม่ที่ยังยืนโบกมืออยู่ตรงประตู จนเงาของแม่ค่อยๆ เล็กลงและลับสายตาไป พร้อมคำพูดสุดท้ายว่า "ถึงแล้วโทรหาแม่นะลูก"',
+        me: 'teen', mom: 'young', gap: '100px', phoneHtml: ''
+      },
+      {
+        badge: 'หน้า 7 / 20 • เดือนแรกของการทำงาน',
+        bg: '#e3ecf5', color: '#1f2933',
+        title: 'ช่วงแรกๆ ที่ยังคิดถึงบ้าน',
+        text: 'เดือนแรกในเมืองใหญ่ เรายังโทรหาแม่แทบทุกคืน เล่าเรื่องที่ทำงาน เล่าเรื่องเพื่อนใหม่ แม่ฟังทุกเรื่องด้วยความตั้งใจ แม้จะเป็นเรื่องเล็กน้อยแค่ไหนก็ตาม',
+        me: 'teen', mom: 'middle', gap: '90px',
+        phoneHtml: `<div class="missed-item" style="color:#4ade80;"><span>📞 คุยกับ "แม่"</span><span>24 นาที</span></div>`
+      },
+      {
+        badge: 'หน้า 8 / 20 • ชีวิตเริ่มเปลี่ยน',
+        bg: '#d9e2ec', color: '#1f2933',
+        title: 'เมื่อเวลาของเราเริ่มไม่พอ',
+        text: 'ผ่านไปครึ่งปี งานเริ่มหนักขึ้น ต้องอยู่โอทีเกือบทุกวัน กลับถึงห้องก็หมดแรง จากที่เคยโทรหาแม่ทุกวัน ค่อยๆ เปลี่ยนเป็นอาทิตย์ละครั้ง และบอกตัวเองว่า "ไว้พรุ่งนี้ค่อยโทร"',
+        me: 'adult-busy', mom: 'middle', gap: '110px', phoneHtml: ''
+      },
+      {
+        badge: 'หน้า 9 / 20 • คำว่าเดี๋ยว',
+        bg: '#cbd5e1', color: '#102a43',
+        title: 'ข้ออ้างที่ฟังดูมีเหตุผล',
+        text: 'วันหยุดเรามีสังสรรค์กับเพื่อน วันธรรมดาเรามีงานต้องส่ง ทุกครั้งที่นึกถึงแม่ จะมีคำว่า "เดี๋ยว" โผล่เข้ามาเสมอ — เดี๋ยวเลิกงานก่อน เดี๋ยวว่างก่อน เดี๋ยววันหยุดยาวค่อยกลับ',
+        me: 'adult-busy', mom: 'middle', gap: '125px', phoneHtml: ''
+      },
+      {
+        badge: 'หน้า 10 / 20 • ข้อความแรกที่ค้างไว้',
+        bg: '#bcccdc', color: '#102a43',
+        title: 'แชทที่เรากดอ่านแล้วไม่ได้ตอบ',
+        text: 'วันหนึ่งแม่ส่งรูปกับข้าวที่แม่ทำมาให้ดู พร้อมบอกว่า "วันนี้แม่ทำของโปรดลูกด้วยนะ" เรากดอ่านแล้วรีบปิดจอเพราะต้องรีบเข้าประชุม... แล้วก็ลืมตอบไปเลย',
+        me: 'adult-busy', mom: 'old', gap: '135px',
+        phoneHtml: `
+          <div class="missed-item" style="color:#ffe082;"><span>💬 แม่: "วันนี้แม่ทำของโปรดลูก"</span><span>อ่านแล้ว</span></div>
+        `
+      },
+      {
+        badge: 'หน้า 11 / 20 • ข้อความที่สอง',
+        bg: '#9fb3c8', color: '#102a43',
+        title: 'ความเป็นห่วงที่ไม่เคยลดลง',
+        text: 'แม่ยังส่งข้อความมาถามไถ่ทุกครั้งที่ข่าวบอกว่าฝนตกหรืออากาศหนาว แต่สำหรับเรา มันกลับกลายเป็นแจ้งเตือนที่เรากดปัดทิ้งไปอย่างเคยชิน',
+        me: 'adult-busy', mom: 'old', gap: '140px',
+        phoneHtml: `
+          <div class="missed-item" style="color:#ffe082;"><span>💬 แม่: "ฝนตกไหมลูก ดูแลตัวเองนะ"</span><span>อ่านแล้ว</span></div>
+          <div class="missed-item" style="color:#ffe082;"><span>💬 แม่: "กินข้าวหรือยังลูก แม่คิดถึง"</span><span>ไม่ได้ตอบ</span></div>
+        `
+      },
+      {
+        badge: 'หน้า 12 / 20 • สายที่ถูกตัด',
+        bg: '#7b93ad', color: '#f0f4f8',
+        title: 'แม่ยังคงรออยู่ปลายสาย',
+        text: 'เสียงเรียกเข้าจากชื่อ "แม่" ดังขึ้นตอนที่เรากำลังยุ่ง เราจึงกดตัดสายทิ้งไปอย่างเคยชิน โดยไม่เคยคิดเลยว่า... แม่ต้องใช้ความกล้ามากแค่ไหนกว่าจะกดโทรหาเรา เพราะกลัวจะรบกวนเวลาทำงานของลูก',
+        me: 'adult-busy', mom: 'old', gap: '145px',
+        phoneHtml: `
+          <div class="missed-item"><span>สายไม่ได้รับจาก "แม่"</span><span>3 วันที่แล้ว</span></div>
+          <div class="missed-item"><span>สายไม่ได้รับจาก "แม่"</span><span>1 สัปดาห์ที่แล้ว</span></div>
+        `
+      },
+      {
+        badge: 'หน้า 13 / 20 • วันเกิดของแม่',
+        bg: '#526d82', color: '#f0f4f8',
+        title: 'เงินที่โอนให้... แต่ไม่ได้กลับไป',
+        text: 'วันเกิดแม่ เราโอนเงินเข้าบัญชีให้พร้อมข้อความสั้นๆ ว่า "สุขสันต์วันเกิดครับแม่ ติดงานกลับไม่ได้นะ" โดยไม่รู้เลยว่าสิ่งที่แม่ต้องการ ไม่ใช่เงิน... แต่คือการได้เห็นหน้าลูกสักครั้ง',
+        me: 'adult-busy', mom: 'old', gap: '155px', phoneHtml: ''
+      },
+      {
+        badge: 'หน้า 14 / 20 • ผ่านไปหลายปี',
+        bg: '#334e68', color: '#f0f4f8',
+        title: 'เรามีทุกอย่าง... ยกเว้นเวลาให้บ้าน',
+        text: 'เราเติบโตในหน้าที่การงาน มีเงินซื้อของที่อยากได้ มีสังคมที่กว้างขึ้น แต่เราไม่เคยสังเกตเลยว่าในขณะที่เรากำลังก้าวไปข้างหน้า แม่กำลังแก่ลงเรื่อยๆ อยู่ข้างหลังเพียงลำพัง',
+        me: 'adult-busy', mom: 'old', gap: '165px',
+        phoneHtml: `
+          <div class="missed-item" style="color:#ffd166;"><span>สายไม่ได้รับทั้งหมด 12 สาย</span><span>ไม่ได้โทรกลับ</span></div>
+        `
+      },
+      {
+        badge: 'หน้า 15 / 20 • โทรศัพท์กลางดึก',
+        bg: '#1e293b', color: '#e2e8f0',
+        title: 'สายที่ทำให้ทุกอย่างหยุดนิ่ง',
+        text: 'คืนหนึ่ง โทรศัพท์ดังขึ้นกลางดึก แต่ไม่ใช่ชื่อของแม่... เป็นเบอร์ของญาติที่โทรมาด้วยเสียงสั่นเครือ "รีบกลับมาบ้านด่วนนะ แม่ไม่ไหวแล้ว" วินาทีนั้น งานทั้งหมดที่เคยคิดว่าสำคัญ กลับไม่มีความหมายอะไรเลย',
+        me: 'adult-sad', mom: 'old', gap: '120px',
+        phoneHtml: `
+          <div class="missed-item" style="color:#ff6b6b;"><span>📞 สายเรียกเข้า: ป้า (บ้าน)</span><span>01:14 น.</span></div>
+        `
+      },
+      {
+        badge: 'หน้า 16 / 20 • เส้นทางกลับบ้าน',
+        bg: '#151c24', color: '#e2e8f0',
+        title: 'ถนนที่ยาวนานที่สุดในชีวิต',
+        text: 'ตลอดทางที่ขับรถกลับบ้าน มือเราสั่นไปหมด หัวใจภาวนาซ้ำๆ ขอให้ทัน ขอให้ได้ยินเสียงแม่ ขอให้ได้กอดแม่อีกสักครั้ง... แม้จะเป็นครั้งสุดท้ายก็ตาม',
+        me: 'adult-sad', mom: 'old', gap: '90px', phoneHtml: ''
+      },
+      {
+        badge: 'หน้า 17 / 20 • วันที่สายเกินไป',
+        bg: '#101418', color: '#e5e7eb',
+        title: 'กลับบ้านครั้งนี้... ไม่มีแม่ยืนรอแล้ว',
+        text: 'เมื่อเปิดประตูบ้าน สิ่งที่รอเราอยู่ไม่ใช่กับข้าวร้อนๆ และไม่ใช่รอยยิ้มของแม่ แต่เป็นความเงียบที่เย็นเยือก ว่างเปล่า และความจริงที่ไม่มีวันย้อนกลับได้อีก',
+        me: 'adult-sad', mom: 'gone', gap: '60px', phoneHtml: ''
+      },
+      {
+        badge: 'หน้า 18 / 20 • โทรออกครั้งสุดท้าย',
+        bg: '#0b0e11', color: '#d1d5db',
+        title: 'เบอร์ที่ยังอยู่ในเครื่อง... แต่ไม่มีคนรับอีกแล้ว',
+        text: 'เรานั่งมองมือถืออยู่นาน เห็นสายที่ไม่ได้รับของแม่เต็มไปหมด มือที่สั่นค่อยๆ กดปุ่มโทรกลับหาชื่อ "แม่" ทั้งที่รู้ดีว่า... ไม่มีวันที่เสียงนั้นจะตอบกลับมาอีกแล้ว',
+        me: 'adult-sad', mom: 'gone', gap: '40px',
+        phoneHtml: `
+          <div style="text-align:center; color:#ff6b6b; font-weight:500;">
+            กำลังโทรออกหา "แม่"...<br/>
+            <span style="font-size:12px; color:#9ca3af;">ไม่สามารถติดต่อหมายเลขนี้ได้ในขณะนี้</span>
+          </div>
+        `
+      },
+      {
+        badge: 'หน้า 19 / 20 • สิ่งที่เหลือไว้',
+        bg: '#12100e', color: '#e7e5e4',
+        title: 'ความทรงจำที่ไม่สามารถแก้ไขได้',
+        text: 'เราเพิ่งเข้าใจในวันที่สายที่สุดว่า เวลาไม่เคยรอใคร เงินทองหาใหม่ได้เสมอ แต่วันเวลาที่ได้อยู่กับแม่ เมื่อผ่านไปแล้ว... ต่อให้แลกด้วยทุกอย่างที่มี ก็ไม่มีวันซื้อคืนกลับมาได้อีก',
+        me: 'adult-sad', mom: 'gone', gap: '40px', phoneHtml: ''
+      },
+      {
+        badge: 'หน้า 20 / 20 • บทส่งท้าย',
+        bg: '#070508', color: '#fef3c7',
+        title: 'อย่ารอให้ถึงวันที่คำว่า "เดี๋ยว" สายเกินไป',
+        text: '“เวลาของพ่อแม่ไม่ได้เดินช้าลงตามงานของเรา...” ถ้าวันนี้คุณยังทำงานไกลบ้าน และแม่ของคุณยังมีลมหายใจอยู่ วางมือถือจากโลกข้างนอกลงสัก 2 นาที แล้วกดโทรหาท่านวันนี้เลยนะครับ ก่อนที่คนที่เคยยืนโบกมือรอคุณ... จะเหลือเพียงความทรงจำและแสงดาวในใจไปตลอดกาล',
+        isFinal3D: true,
+        phoneHtml: ''
+      }
+    ];
+
+    let current = 0;
+
+    function renderPage() {
+      const p = pages[current];
+      document.body.style.background = p.bg;
+      document.body.style.color = p.color;
+      document.getElementById('sceneBadge').textContent = p.badge;
+      document.getElementById('chapterTitle').textContent = p.title;
+      document.getElementById('storyText').textContent = p.text;
+
+      const wrap = document.getElementById('charactersWrap');
+      const stage = document.getElementById('stage');
+
+      if (p.isFinal3D) {
+        // หน้า 20: แสดงฉาก 3D เม็ดแสงเรืองแสงประกอบร่างเป็นรูปแม่โบกมือ
+        stage.style.background = '#0a080c';
+        stage.style.paddingBottom = '0';
+        wrap.style.gap = '0';
+        wrap.innerHTML = `<canvas id="particleCanvas" style="width:100%; height:220px; display:block;"></canvas>`;
+        setTimeout(() => {
+          const canvas = document.getElementById('particleCanvas');
+          if (canvas) startMomParticles(canvas);
+        }, 60);
+      } else {
+        stopMomParticles();
+        stage.style.background = 'rgba(255, 255, 255, 0.2)';
+        stage.style.paddingBottom = '14px';
+        wrap.style.gap = p.gap;
+        wrap.innerHTML = `<div class="char">${getMeSVG(p.me)}</div><div class="char">${getMomSVG(p.mom)}</div>`;
+      }
+
+      const phoneBox = document.getElementById('phoneBox');
+      if (p.phoneHtml) {
+        phoneBox.style.display = 'block';
+        phoneBox.innerHTML = p.phoneHtml;
+      } else {
+        phoneBox.style.display = 'none';
+      }
+
+      const textWrap = document.getElementById('textWrap');
+      textWrap.classList.remove('fade-in');
+      void textWrap.offsetWidth;
+      textWrap.classList.add('fade-in');
+
+      // แถบความคืบหน้าสำหรับ 20 หน้า (ปรับให้พอดีจอมือถือ ไม่ล้น)
+      const bar = document.getElementById('progressBar');
+      bar.style.gap = '4px';
+      bar.innerHTML = pages.map((_, i) =>
+        `<div class="dot ${i === current ? 'active' : ''}" style="width:${i === current ? '22px' : '7px'}; height:4px;"></div>`
+      ).join('');
+
+      document.getElementById('prevBtn').textContent = current === 0 ? '← คู่มือ' : '← ย้อนกลับ';
+      document.getElementById('nextBtn').textContent = current === pages.length - 1 ? 'กลับหน้าแรก ↺' : 'หน้าต่อไป →';
+    }
+
+    function changePage(dir) {
+      if (current === 0 && dir === -1) {
+        stopMomParticles();
+        showScreen('guideScreen');
+        document.body.style.background = 'linear-gradient(135deg, #2c1e16, #5c3a28, #d4a373)';
+        document.body.style.color = '#fff8f0';
         return;
       }
-      const cards = document.querySelectorAll('.step-card');
-      for (let i = 0; i < cards.length; i++) cards[i].classList.remove('active');
-      document.getElementById('stepFinal').classList.add('active');
-      document.getElementById('finalIcon').textContent = "💌";
-      document.getElementById('finalHeadline').textContent = "ข้อความจากเธอถึงเค้า";
-      document.getElementById('finalResultText').textContent = "\"" + note + "\"";
-    }
-
-    const canvas = document.getElementById('ambientCanvas');
-    const ctx = canvas.getContext('2d');
-    let bgHearts = new Array();
-    let burstHearts = new Array();
-
-    function initAmbient() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      bgHearts = new Array();
-      const heartSymbols = new Array('🤍', '🩷', '💖', '✨');
-      for (let i = 0; i < 45; i++) {
-        bgHearts.push({
-          x: Math.random() * canvas.width,
-          y: Math.random() * canvas.height,
-          size: 11 + Math.random() * 11,
-          vy: -0.45 - Math.random() * 0.75,
-          vx: (Math.random() - 0.5) * 0.35,
-          phase: Math.random() * Math.PI * 2,
-          symbol: heartSymbols[i % heartSymbols.length],
-          alpha: 0.25 + Math.random() * 0.45
-        });
+      if (current === pages.length - 1 && dir === 1) {
+        stopMomParticles();
+        showScreen('coverScreen');
+        document.body.style.background = 'linear-gradient(135deg, #2c1e16, #5c3a28, #d4a373)';
+        document.body.style.color = '#fff8f0';
+        return;
       }
+      current = Math.max(0, Math.min(pages.length - 1, current + dir));
+      renderPage();
     }
-
-    function spawnHeartShower() {
-      for (let i = 0; i < 45; i++) {
-        burstHearts.push({
-          x: canvas.width * (0.2 + Math.random() * 0.6),
-          y: canvas.height * 0.75,
-          vx: (Math.random() - 0.5) * 3,
-          vy: -2 - Math.random() * 4,
-          size: 14 + Math.random() * 10,
-          life: 1.0
-        });
-      }
-    }
-
-    function animateBg(now) {
-      requestAnimationFrame(animateBg);
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-
-      const speedBoost = isChatMode ? 1.45 : 1.0;
-      for (let i = 0; i < bgHearts.length; i++) {
-        const h = bgHearts[i];
-        h.y += h.vy * speedBoost;
-        h.x += h.vx + Math.sin(now * 0.002 + h.phase) * 0.35;
-        if (h.y < -20) {
-          h.y = canvas.height + 20;
-          h.x = Math.random() * canvas.width;
-        }
-
-        ctx.globalAlpha = isChatMode ? Math.min(0.85, h.alpha + 0.2) : h.alpha;
-        ctx.font = h.size + 'px sans-serif';
-        ctx.fillText(h.symbol, h.x, h.y);
-      }
-
-      for (let b = burstHearts.length - 1; b >= 0; b--) {
-        const ht = burstHearts[b];
-        ht.x += ht.vx;
-        ht.y += ht.vy;
-        ht.life -= 0.01;
-        if (ht.life <= 0) {
-          burstHearts.splice(b, 1);
-          continue;
-        }
-        ctx.globalAlpha = ht.life;
-        ctx.font = ht.size + 'px sans-serif';
-        ctx.fillText('🤍', ht.x, ht.y);
-      }
-      ctx.globalAlpha = 1.0;
-    }
-
-    window.addEventListener('resize', initAmbient);
-    initAmbient();
-    requestAnimationFrame(animateBg);
-
-    startKeyboardTyping(1);
   </script>
 </body>
 </html>
